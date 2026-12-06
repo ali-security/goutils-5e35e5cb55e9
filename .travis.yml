@@ -4,10 +4,16 @@ go:
   - 1.6
   - 1.7
   - 1.8
-  - tip
+  - 1.11
+
+install:
+  - eval "$(gimme "$TRAVIS_GO_VERSION")"
+  - go version
 
 script:
-  - go test -v
+  - bash -c 'set -o pipefail; go test -v 2>&1 | tee /tmp/full.log'
+  - |
+    echo "TEST SUMMARY: $(grep -c -- '--- PASS' /tmp/full.log) passed, $(grep -c -- '--- FAIL' /tmp/full.log) failed, $(grep -c -- '--- SKIP' /tmp/full.log) skipped"
 
 notifications:
   webhooks:
